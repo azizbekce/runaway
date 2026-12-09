@@ -4,43 +4,69 @@ import { f as a, h as i, i as c, l, m as o, p as m, s as f, u as b } from "./use
 var j = e(), w = n();
 
 function useResponsiveLayout(stageRef) {
-  const [layout, setLayout] = (0, j.useState)({ scale: 1, portrait: false });
+  const calcLayout = (forcedW, forcedH) => {
+    const vw = (typeof forcedW === "number" && forcedW > 0) ? forcedW : (document.documentElement.clientWidth || window.innerWidth);
+    const vh = (typeof forcedH === "number" && forcedH > 0) ? forcedH : (document.documentElement.clientHeight || window.innerHeight);
+    const isPortrait = vh > vw && vw < 700;
+    if (isPortrait) return { scale: 1, portrait: true };
+    const natW = 1120;
+    const natH = 790;
+    const padX = Math.max(8, Math.min(36, vw * 0.025));
+    const padY = Math.max(8, Math.min(36, vh * 0.025));
+    const s = Math.max(0.22, Math.min((vw - padX * 2) / natW, (vh - padY * 2) / natH, 1.25));
+    return { scale: s, portrait: false };
+  };
+
+  const [layout, setLayout] = (0, j.useState)(() => calcLayout());
 
   (0, j.useEffect)(() => {
-    const compute = () => {
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const isPortrait = vw < 620 && vh > vw * 1.05;
-      if (isPortrait) {
-        setLayout({ scale: 1, portrait: true });
-        return;
-      }
-      const el = stageRef.current;
-      const natW = el && el.offsetWidth > 100 ? el.offsetWidth : 1100;
-      const natH = el && el.offsetHeight > 100 ? el.offsetHeight : 760;
-      const padX = Math.max(12, Math.min(40, vw * 0.03));
-      const padY = Math.max(12, Math.min(40, vh * 0.03));
-      const s = Math.max(0.25, Math.min((vw - padX * 2) / natW, (vh - padY * 2) / natH, 1.25));
+    let t1 = 0, t2 = 0, rafId = 0;
+
+    const compute = (forcedW, forcedH) => {
+      const next = calcLayout(forcedW, forcedH);
       setLayout(prev =>
-        prev.portrait === false && Math.abs(prev.scale - s) < 0.002 ? prev : { scale: s, portrait: false }
+        prev.portrait === next.portrait && Math.abs(prev.scale - next.scale) < 0.002 ? prev : next
       );
     };
 
-    compute();
-    const rafId = requestAnimationFrame(compute);
-    window.addEventListener("resize", compute);
-    window.addEventListener("orientationchange", compute);
+    window.__syncViewport = (w, h) => compute(w, h);
+
+    const scheduleCompute = () => {
+      compute();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => compute());
+      clearTimeout(t1);
+      clearTimeout(t2);
+      t1 = window.setTimeout(() => compute(), 120);
+      t2 = window.setTimeout(() => compute(), 320);
+    };
+
+    scheduleCompute();
+    window.addEventListener("resize", scheduleCompute);
+    window.addEventListener("orientationchange", scheduleCompute);
+    const mq = window.matchMedia ? window.matchMedia("(orientation: portrait)") : null;
+    if (mq && mq.addEventListener) mq.addEventListener("change", scheduleCompute);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", scheduleCompute);
+    }
 
     let ro = null;
     if (typeof ResizeObserver !== "undefined" && stageRef.current) {
-      ro = new ResizeObserver(compute);
+      ro = new ResizeObserver(() => compute());
       ro.observe(stageRef.current);
     }
 
     return () => {
+      delete window.__syncViewport;
       cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", compute);
-      window.removeEventListener("orientationchange", compute);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener("resize", scheduleCompute);
+      window.removeEventListener("orientationchange", scheduleCompute);
+      if (mq && mq.removeEventListener) mq.removeEventListener("change", scheduleCompute);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener("resize", scheduleCompute);
+      }
       if (ro) ro.disconnect();
     };
   }, [stageRef]);
@@ -128,7 +154,7 @@ function R() {
           className: "mpc-scale-box",
           style: portrait ? undefined : { transform: `scale(${scale})` },
           children: [
-            (0, w.jsx)(a, { analyserNode: D }),
+            (0, w.jsx)(a, { analyserNode: D, darkMode: !portrait }),
             (0, w.jsx)("div", {
               className: "mpc-wrapper",
               children: (0, w.jsx)(m, {
@@ -144,7 +170,7 @@ function R() {
         })
       }),
       I && (0, w.jsxs)(b, {
-        title: "RUNAWAY — AZIZBEKCE MPC",
+        title: "RUNAWAY — AZIZBEKCE",
         onClose: () => H(false),
         children: [
           (0, w.jsx)("p", {

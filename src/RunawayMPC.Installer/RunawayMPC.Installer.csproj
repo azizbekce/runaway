@@ -13,9 +13,9 @@
     <Product>Runaway Setup</Product>
     <Company>azizbekce</Company>
     <Description>Offline Windows Installer for Runaway by azizbekce</Description>
-    <Version>1.2.3</Version>
-    <FileVersion>1.2.3.0</FileVersion>
-    <AssemblyVersion>1.2.3.0</AssemblyVersion>
+    <Version>1.3.0</Version>
+    <FileVersion>1.3.0.0</FileVersion>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
   </PropertyGroup>
 
   <ItemGroup>

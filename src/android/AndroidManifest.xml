@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.azizbekce.runawaympc"
-    android:versionCode="5"
-    android:versionName="1.2.3">
+    android:versionCode="6"
+    android:versionName="1.3.0">
 
     <uses-sdk
         android:minSdkVersion="24"
@@ -23,8 +23,8 @@
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="sensor"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
+            android:screenOrientation="user"
+            android:configChanges="keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

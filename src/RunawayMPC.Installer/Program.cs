@@ -18,7 +18,7 @@ namespace RunawayMPC.Installer
     {
         internal const string AppName = "Runaway";
         internal const string DisplayAppName = "Runaway";
-        internal const string AppVersion = "1.2.3";
+        internal const string AppVersion = "1.3.0";
         internal const string Publisher = "azizbekce";
         internal const string UninstallRegPath = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Runaway";
         internal const string PayloadResourceName = "RunawayMPC.payload.zip";
@@ -544,7 +544,7 @@ namespace RunawayMPC.Installer
 
             var lblBrand = new Label
             {
-                Text = "by azizbekce  •  v1.2.3 Offline Dark Edition",
+                Text = "by azizbekce  •  v1.3.0 Offline Dark Edition",
                 Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(245, 166, 35),
                 Location = new Point(28, 56),

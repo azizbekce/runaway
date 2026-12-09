@@ -2,15 +2,18 @@ package com.azizbekce.runawaympc;
 
 import android.app.Activity;
 import android.content.res.AssetManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.webkit.ConsoleMessage;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -51,6 +54,7 @@ public final class MainActivity extends Activity {
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.setHapticFeedbackEnabled(false);
         webView.setNetworkAvailable(true);
+        webView.clearCache(true);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -62,13 +66,19 @@ public final class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setUseWideViewPort(true);
-        settings.setLoadWithOverviewMode(true);
+        settings.setLoadWithOverviewMode(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(PermissionRequest request) {
                 request.deny();
+            }
+
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage cm) {
+                Log.d("RunawayMPC", cm.message() + " @" + cm.lineNumber());
+                return true;
             }
         });
 
@@ -131,12 +141,46 @@ public final class MainActivity extends Activity {
                 android.graphics.Insets bars = insets.getInsets(
                         WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return insets;
+                return WindowInsets.CONSUMED;
             });
         }
 
+        webView.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            int wPx = right - left;
+            int hPx = bottom - top;
+            if (wPx > 0 && hPx > 0 && (wPx != (oldRight - oldLeft) || hPx != (oldBottom - oldTop))) {
+                float density = getResources().getDisplayMetrics().density;
+                int dpW = Math.round(wPx / density);
+                int dpH = Math.round(hPx / density);
+                Log.d("RunawayMPC", "WebView layout changed: " + dpW + "x" + dpH + "dp");
+                webView.post(() -> {
+                    if (webView != null) {
+                        webView.evaluateJavascript("window.__syncViewport?.(" + dpW + "," + dpH + ");", null);
+                    }
+                });
+            }
+        });
+
         setContentView(root);
         webView.loadUrl(START_URL);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (webView != null) {
+            webView.requestLayout();
+            webView.postDelayed(() -> {
+                if (webView != null) {
+                    float density = getResources().getDisplayMetrics().density;
+                    int dpW = Math.round(webView.getWidth() / density);
+                    int dpH = Math.round(webView.getHeight() / density);
+                    if (dpW > 0 && dpH > 0) {
+                        webView.evaluateJavascript("window.__syncViewport?.(" + dpW + "," + dpH + ");", null);
+                    }
+                }
+            }, 120);
+        }
     }
 
     private static String guessMimeType(String path) {
@@ -179,6 +223,7 @@ public final class MainActivity extends Activity {
         if (webView != null) {
             webView.onResume();
             webView.setNetworkAvailable(true);
+        webView.clearCache(true);
         }
     }
 
