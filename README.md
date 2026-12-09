@@ -9,7 +9,11 @@ Offline desktop (**Windows**) and mobile (**Android**) edition of the interactiv
 - **Responsive Design** — GPU-scaled desktop/landscape mode for any window size + authentic portrait MPC layout for Android phones.
 - **Clean Install & Uninstall** — Windows installer registers in Installed Apps, creates Desktop & Start Menu shortcuts, and uninstalls cleanly.
 
-## Download
+## Play Online
+Play directly in your browser (desktop & phone):
+- **Live Web App:** https://azizbekce.github.io/runaway/
+
+## Download (Offline)
 Grab the latest binaries from [Releases](https://github.com/azizbekce/runaway/releases) or directly from the repository root:
 - **Windows Installer:** `Runaway-Setup.exe`
 - **Android Phone:** `Runaway.apk` (Android 7.0+)
