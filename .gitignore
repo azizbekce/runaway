@@ -1,0 +1,11 @@
+# Build outputs & intermediates
+dist/
+**/bin/
+**/obj/
+*.pdb
+*.user
+*.log
+
+# Private Android signing keystore (never commit)
+src/android/*.keystore
+src/android/*.jks
