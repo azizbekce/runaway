@@ -5,6 +5,7 @@ dist/
 *.pdb
 *.user
 *.log
+*.idsig
 
 # Private Android signing keystore (never commit)
 src/android/*.keystore
